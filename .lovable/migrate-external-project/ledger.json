@@ -1,0 +1,79 @@
+[
+ {
+  "capability": "code (pages, layout, language toggle, admin dashboard, page editor)",
+  "source": "code archive (Lovable TanStack Start project)",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "schema (site_content, quote_requests, customers, amc_contracts, jobs, invoices, admin_credentials, user_roles)",
+  "source": "drizzle/migrations",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "records (edited content, requests, business tables)",
+  "source": "no export in archive",
+  "outcome": "migrate",
+  "status": "pending",
+  "next_action": "owner exports data from the old project, or skips"
+ },
+ {
+  "capability": "auth identities (admin username/password in admin_credentials)",
+  "source": "src/lib/admin.functions.ts",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "owner changes default password in Admin > Account"
+ },
+ {
+  "capability": "authorization (cookie session + server-side admin checks)",
+  "source": "src/lib/admin-auth.server.ts",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "Lovable Auth integration (installed, unused by admin)",
+  "source": "src/integrations/auth",
+  "outcome": "drop (unused)",
+  "status": "done",
+  "next_action": "none"
+ },
+ {
+  "capability": "uploaded file bytes (site-media bucket uploads)",
+  "source": "no export in archive",
+  "outcome": "migrate",
+  "status": "pending",
+  "next_action": "bucket created; old uploads need the owner to provide them; upload flow itself not exercised"
+ },
+ {
+  "capability": "public endpoint /api/public/media/*",
+  "source": "src/routes/api/public/media/$.ts",
+  "outcome": "migrate",
+  "status": "pending",
+  "next_action": "migrated; not exercised because no upload exists yet"
+ },
+ {
+  "capability": "secrets (ADMIN_SESSION_SECRET)",
+  "source": "code",
+  "outcome": "generate new",
+  "status": "done",
+  "next_action": "none"
+ },
+ {
+  "capability": "hosting on GitHub + Vercel",
+  "source": "user request",
+  "outcome": "pending",
+  "status": "blocked",
+  "next_action": "public pages and contact form can run on Vercel; admin and uploaded images need SUPABASE_SERVICE_ROLE_KEY, unavailable outside Lovable Cloud; owner chooses Lovable Publish or an admin rework"
+ },
+ {
+  "capability": "verification",
+  "source": "-",
+  "outcome": "-",
+  "status": "done",
+  "next_action": "build OK, 14 tests pass, browser: pages, language toggle, contact form, admin sign-in, request in dashboard"
+ }
+]
