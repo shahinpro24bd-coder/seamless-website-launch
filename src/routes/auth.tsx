@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { adminLogin } from "@/lib/admin.functions";
+import { adminLogin } from "@/lib/admin-auth";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -21,7 +20,6 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const nav = useNavigate();
   const router = useRouter();
-  const login = useServerFn(adminLogin);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -32,8 +30,8 @@ function AuthPage() {
     e.preventDefault();
     setBusy(true); setErr("");
     try {
-      const r = await login({ data: { username, password } });
-      if (!r.ok) { setErr("Wrong username or password."); return; }
+      const ok = await adminLogin(username, password);
+      if (!ok) { setErr("Wrong username or password."); return; }
       await router.invalidate();
       void nav({ to: "/admin", replace: true });
     } catch { setErr("Could not sign in. Please try again."); }

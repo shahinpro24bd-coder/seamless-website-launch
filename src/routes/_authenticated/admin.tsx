@@ -1,16 +1,14 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { adminTable as supabase } from "@/components/admin/Business";
-import { adminLogout, changeAdminCredentials } from "@/lib/admin.functions";
+import { adminLogout, changeAdminCredentials, isAdmin } from "@/lib/admin-auth";
 import type { Tables } from "@/integrations/supabase/types";
 import { Customers, Contracts, Jobs, Invoices, Reports } from "@/components/admin/Business";
 import { services as siteServices, faqs as siteFaqs } from "@/lib/site";
 import { settingFields } from "@/lib/content-schema";
 import { FAQ_LIST_KEY, faqList, imageKey, type ContentMap, type FaqItem } from "@/lib/content";
 import { loadContent, saveContent, textValue, uploadImage, withText } from "@/lib/admin-content";
-import { claimFirstAdmin, getAdminStatus } from "@/lib/content.functions";
 import { bn } from "@/lib/bn";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -47,9 +45,7 @@ type FaqDraft = { q: string; a: string; qBn: string; aBn: string };
 function AdminPage() {
   const nav = useNavigate();
   const router = useRouter();
-  const status = useServerFn(getAdminStatus);
-  const claim = useServerFn(claimFirstAdmin);
-  const [access, setAccess] = useState<"loading" | "ok" | "denied" | "claim">("loading");
+  const [access, setAccess] = useState<"loading" | "ok" | "denied">("loading");
   const [tab, setTab] = useState<Tab>("dashboard");
   const [saved, setSaved] = useState<ContentMap>({});
   const [draft, setDraft] = useState<ContentMap>({});
@@ -74,9 +70,8 @@ function AdminPage() {
 
   const check = async () => {
     try {
-      const s = await status();
-      if (s.isAdmin) { setAccess("ok"); await loadAll(); }
-      else setAccess(s.canClaim ? "claim" : "denied");
+      if (await isAdmin()) { setAccess("ok"); await loadAll(); }
+      else setAccess("denied");
     } catch { setAccess("denied"); }
   };
   useEffect(() => { void check(); }, []);
@@ -146,17 +141,6 @@ function AdminPage() {
   };
 
   if (access === "loading") return <div className="p-5 text-center">Loading…</div>;
-  if (access === "claim") return (
-    <div className="p-5 text-center">
-      <h3>Set up the administrator</h3>
-      <p className="text-muted">No administrator exists yet. Make this account the website administrator.</p>
-      <button className="btn btn-primary mt-2" onClick={async () => {
-        try { await claim(); toast.success("You are now the administrator."); setAccess("loading"); await check(); }
-        catch { toast.error("Could not set up the administrator."); void check(); }
-      }}>Make me the administrator</button>
-      <div><button className="btn btn-link mt-3" onClick={() => void signOut()}>Sign out</button></div>
-    </div>
-  );
   if (access === "denied") return (
     <div className="p-5 text-center"><h3>No admin access</h3><p className="text-muted">This account is not the website administrator.</p><button className="btn btn-primary mt-3" onClick={() => void signOut()}>Sign out</button></div>
   );
@@ -383,7 +367,6 @@ function Dashboard({ quotes, newCount, servicesCount, faqCount, go }: {
 }
 
 function Account() {
-  const save = useServerFn(changeAdminCredentials);
   const [f, setF] = useState({ current: "", username: "admin", password: "" });
   const [busy, setBusy] = useState(false);
   return (
@@ -393,7 +376,7 @@ function Account() {
       <form onSubmit={async (e) => {
         e.preventDefault(); setBusy(true);
         try {
-          const r = await save({ data: f });
+          const r = await changeAdminCredentials(f);
           if (r.ok) { toast.success("Login details updated."); setF({ ...f, current: "", password: "" }); }
           else toast.error(r.error || "Could not save.");
         } catch { toast.error("Check the fields: username 3+ characters, password 6+ characters."); }

@@ -27,3 +27,7 @@ npm run dev
 - TypeScript
 - React
 - Tailwind CSS
+
+## Hosting on Vercel
+
+Import this repository in Vercel and deploy with the default settings. No environment variables are needed: the public backend address and key come from the committed `.env`.

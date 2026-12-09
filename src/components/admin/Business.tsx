@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { adminDb } from "@/lib/admin.functions";
+import { supabase } from "@/integrations/supabase/client";
 import { services } from "@/lib/site";
 import { company } from "@/lib/site";
 import { bdt, invoiceTotal, isOverdue, monthlyIncome } from "@/lib/business";
@@ -9,11 +9,20 @@ import { bdt, invoiceTotal, isOverdue, monthlyIncome } from "@/lib/business";
 type Row = any;
 type Field = { key: string; label: string; type?: "text" | "date" | "number" | "textarea" | "select"; options?: string[]; required?: boolean; wide?: boolean };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-/** Minimal query helper backed by the admin server function. */
+/** Minimal query helper; the database only allows these for the signed-in administrator. */
 type DbArgs = { table: "site_content" | "quote_requests" | "customers" | "amc_contracts" | "jobs" | "invoices"; op: "select" | "insert" | "update" | "delete" | "upsert"; values?: unknown; id?: string; order?: string };
 const run = async (args: DbArgs) => {
-  const r = await adminDb({ data: args });
-  return { data: r.data as any, error: r.error ? { message: r.error } : null };
+  const t = (supabase as any).from(args.table);
+  let res;
+  if (args.op === "select") {
+    let q = t.select("*").limit(5000);
+    if (args.order) q = q.order(args.order, { ascending: false });
+    res = await q;
+  } else if (args.op === "insert") res = await t.insert(args.values);
+  else if (args.op === "upsert") res = await t.upsert(args.values);
+  else if (args.op === "update") res = await t.update(args.values).eq("id", args.id!);
+  else res = await t.delete().eq(args.table === "site_content" ? "key" : "id", args.id!);
+  return { data: (res.data ?? null) as any, error: res.error ? { message: res.error.message as string } : null };
 };
 const db = {
   from: (table: any) => ({

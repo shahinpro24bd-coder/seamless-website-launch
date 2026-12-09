@@ -1,12 +1,11 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type JSX } from "react";
 import { toast } from "sonner";
 import { EditContext, ContentProvider } from "@/lib/editable";
 import { LangProvider, useLang } from "@/lib/i18n";
 import { imageKey, type ContentMap } from "@/lib/content";
 import { loadContent, saveContent, uploadImage, withText } from "@/lib/admin-content";
-import { getAdminStatus } from "@/lib/content.functions";
+import { isAdmin } from "@/lib/admin-auth";
 import { SiteLayout } from "@/components/site/Layout";
 import { HomeContent } from "@/components/site/HomeContent";
 import { AboutPage } from "@/components/site/pages/AboutPage";
@@ -52,7 +51,6 @@ function PageEditor() {
   const { lang } = useLang();
   const def = editorPages[page];
   const router = useRouter();
-  const status = useServerFn(getAdminStatus);
   const [ready, setReady] = useState<"loading" | "ok" | "denied">("loading");
   const [saved, setSaved] = useState<ContentMap>({});
   const [draft, setDraft] = useState<ContentMap>({});
@@ -65,8 +63,7 @@ function PageEditor() {
   useEffect(() => {
     void (async () => {
       try {
-        const s = await status();
-        if (!s.isAdmin) { setReady("denied"); return; }
+        if (!(await isAdmin())) { setReady("denied"); return; }
         setSaved(await loadContent());
         setReady("ok");
       } catch { setReady("denied"); }

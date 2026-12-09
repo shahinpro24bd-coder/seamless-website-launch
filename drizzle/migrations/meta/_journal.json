@@ -8,6 +8,13 @@
       "when": 1796828104688,
       "tag": "0000_dus_initial_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796828433403,
+      "tag": "0001_admin_account_and_public_uploads",
+      "breakpoints": true
     }
   ]
 }

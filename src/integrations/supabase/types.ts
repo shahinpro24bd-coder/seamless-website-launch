@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_account: {
+        Row: {
+          id: boolean
+          updated_at: string
+          username: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          updated_at?: string
+          username?: string
+        }
+        Update: {
+          id?: boolean
+          updated_at?: string
+          username?: string
+        }
+        Relationships: []
+      }
       admin_credentials: {
         Row: {
           id: string

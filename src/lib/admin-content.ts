@@ -1,11 +1,11 @@
-import { adminDb, adminUpload } from "@/lib/admin.functions";
+import { supabase } from "@/integrations/supabase/client";
 import { bn } from "@/lib/bn";
 import { textKey, type ContentEntry, type ContentKind, type ContentMap } from "@/lib/content";
 
 /** Loads every saved website change (texts, images, lists). */
 export async function loadContent(): Promise<ContentMap> {
-  const { data, error } = await adminDb({ data: { table: "site_content", op: "select" } });
-  if (error) throw new Error(error);
+  const { data, error } = await supabase.from("site_content").select("key, value_en, value_bn, kind").limit(5000);
+  if (error) throw new Error(error.message);
   return Object.fromEntries(((data ?? []) as { key: string; value_en: string; value_bn: string; kind: string }[]).map((r) => [r.key, { en: r.value_en, bn: r.value_bn, kind: r.kind as ContentKind }]));
 }
 
@@ -14,8 +14,8 @@ export async function saveContent(draft: ContentMap) {
   const now = new Date().toISOString();
   const rows = Object.entries(draft).map(([key, v]) => ({ key, value_en: v.en, value_bn: v.bn, kind: v.kind, updated_at: now }));
   if (!rows.length) return;
-  const { error } = await adminDb({ data: { table: "site_content", op: "upsert", values: rows } });
-  if (error) throw new Error(error);
+  const { error } = await supabase.from("site_content").upsert(rows);
+  if (error) throw new Error(error.message);
 }
 
 /** Current English and Bangla for a text whose built-in English is `d`. */
@@ -33,9 +33,8 @@ export function withText(saved: ContentMap, draft: ContentMap, d: string, lang: 
 export async function uploadImage(file: File, hint: string): Promise<string> {
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
   const name = `uploads/${hint.replace(/[^A-Za-z0-9-]/g, "-").replace(/^-+/, "").slice(0, 80) || "image"}-${Date.now()}.${ext}`;
-  const fd = new FormData();
-  fd.append("file", file);
-  fd.append("name", name);
-  await adminUpload({ data: fd });
+  if (!file.type.startsWith("image/") || file.size > 10 * 1024 * 1024) throw new Error("Images up to 10MB only");
+  const { error } = await supabase.storage.from("site-media").upload(name, file, { contentType: file.type, cacheControl: "31536000" });
+  if (error) throw new Error(error.message);
   return `/api/public/media/${name}`;
 }

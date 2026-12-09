@@ -17,22 +17,22 @@
   "capability": "records (edited content, requests, business tables)",
   "source": "no export in archive",
   "outcome": "migrate",
-  "status": "pending",
-  "next_action": "owner exports data from the old project, or skips"
+  "status": "accepted",
+  "next_action": "owner chose to start fresh"
  },
  {
   "capability": "auth identities (admin username/password in admin_credentials)",
   "source": "src/lib/admin.functions.ts",
   "outcome": "migrate",
   "status": "verified",
-  "next_action": "owner changes default password in Admin > Account"
+  "next_action": "single built-in auth account (admin/admin123); owner changes password in Admin > Account"
  },
  {
   "capability": "authorization (cookie session + server-side admin checks)",
   "source": "src/lib/admin-auth.server.ts",
   "outcome": "migrate",
   "status": "verified",
-  "next_action": "none"
+  "next_action": "admin-only RLS via has_role; anon cannot read requests or account; sign-ups disabled"
  },
  {
   "capability": "Lovable Auth integration (installed, unused by admin)",
@@ -45,35 +45,35 @@
   "capability": "uploaded file bytes (site-media bucket uploads)",
   "source": "no export in archive",
   "outcome": "migrate",
-  "status": "pending",
-  "next_action": "bucket created; old uploads need the owner to provide them; upload flow itself not exercised"
+  "status": "accepted",
+  "next_action": "owner chose to start fresh; upload flow verified"
  },
  {
   "capability": "public endpoint /api/public/media/*",
   "source": "src/routes/api/public/media/$.ts",
   "outcome": "migrate",
-  "status": "pending",
-  "next_action": "migrated; not exercised because no upload exists yet"
+  "status": "verified",
+  "next_action": "none"
  },
  {
   "capability": "secrets (ADMIN_SESSION_SECRET)",
   "source": "code",
   "outcome": "generate new",
   "status": "done",
-  "next_action": "none"
+  "next_action": "none needed any more; ADMIN_SESSION_SECRET is unused"
  },
  {
   "capability": "hosting on GitHub + Vercel",
   "source": "user request",
   "outcome": "pending",
-  "status": "blocked",
-  "next_action": "public pages and contact form can run on Vercel; admin and uploaded images need SUPABASE_SERVICE_ROLE_KEY, unavailable outside Lovable Cloud; owner chooses Lovable Publish or an admin rework"
+  "status": "pending",
+  "next_action": "builds zero-config for Vercel and runs standalone with no env; owner connects GitHub and imports repo in Vercel; real Vercel deploy unverified"
  },
  {
   "capability": "verification",
   "source": "-",
   "outcome": "-",
   "status": "done",
-  "next_action": "build OK, 14 tests pass, browser: pages, language toggle, contact form, admin sign-in, request in dashboard"
+  "next_action": "build OK, 18 tests pass, browser: contact form, sign-in rules, requests, upload, visitor sees image, change login details"
  }
 ]

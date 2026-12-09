@@ -8,8 +8,8 @@ export const Route = createFileRoute("/api/public/media/$")({
       GET: async ({ params }) => {
         const path = params._splat;
         if (!safePath(path)) return new Response("Not found", { status: 404 });
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data, error } = await supabaseAdmin.storage.from("site-media").download(path!);
+        const { publicClient } = await import("@/lib/public-client.server");
+        const { data, error } = await publicClient().storage.from("site-media").download(path!);
         if (error || !data) return new Response("Not found", { status: 404 });
         if (!data.type.startsWith("image/")) return new Response("Not found", { status: 404 });
         return new Response(data, {
